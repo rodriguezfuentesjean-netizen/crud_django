@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Productos Registrados</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * 
+    { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    }
+    
+    body 
+    {
+      font-family: Arial, sans-serif;
+      background: #f5f6f8;
+      color: #222;
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+
+    .pagina 
+    {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .area-titulo 
+    {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    
+    .area-titulo h1 
+	{
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+	
+    .btn-crear 
+	{
+      display: inline-block;
+      background: #4CAF50;
+      color: #fff;
+      padding: 8px 14px;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    
+    .btn-crear:hover 
+    { 
+    opacity: 0.95; 
+    }
+
+    .lista-contenedor 
+    {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8px;
+    }
+
+    .contenedor-tabla
+    {
+      width: 100%;
+      max-width: 800px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow: auto;
+    }
+
+    table 
+    {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    thead 
+    {
+      background: #f0f4f6;
+    }
+    
+    th, td 
+    {
+      padding: 12px 16px;
+      text-align: center;
+      border-bottom: 1px solid #eef0f2;
+      font-size: 0.95rem;
+    }
+    
+    th 
+    {
+      font-weight: 700;
+      color: #333;
+    }
+    
+    tbody tr:hover 
+    {
+      background: #fbfffb;
+    }
+
+    .sin-datos 
+    {
+      padding: 30px;
+      text-align: center;
+      color: #666;
+    }
+
+    .acciones 
+    {
+      text-align: center;
+      white-space: nowrap;
+    }
+    
+    .acciones a 
+	{
+      color: #4CAF50;
+      text-decoration: none;
+      margin: 0 6px;
+      font-weight: 600;
+    }
+	
+    .acciones a:hover 
+	{ 
+	text-decoration: underline; 
+	}
+
+    @media (max-width: 700px) 
+	{
+      .area-titulo h1 
+	  { 
+	  font-size: 22px; 
+	  }
+	  
+      th, td 
+	  { 
+	  padding: 10px 12px; 
+	  font-size: 0.92rem; 
+	  }
+	  
+      table 
+	  { 
+	  min-width: 480px; 
+	  }
+    }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <div class="area-titulo">
+      <h1>Productos Registrados</h1>
+      <a class="btn-crear" href="{% url 'productos:producto_create' %}">Registrar producto</a>
+    </div>
+
+    <div class="lista-contenedor">
+      {% if productos %}
+        <div class="contenedor-tabla" role="region" aria-label="Tabla de productos registrados">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in productos %}
+                <tr>
+                  <td>{{ p.nombre }}</td>
+                  <td>{{ p.precio }}</td>
+                  <td>{{ p.stock }}</td>
+                  <td class="acciones">
+                    <a href="{% url 'productos:producto_detail' p.pk %}">Ver detalles</a>
+                    <a href="{% url 'productos:producto_update' p.pk %}">Editar</a>
+                    <a href="{% url 'productos:producto_delete' p.pk %}">Eliminar</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="sin-datos" style="max-width:720px;">
+          <p>No hay productos registrados aún.</p>
+          <p style="margin-top:12px;"><a class="btn-crear" href="{% url 'productos:producto_create' %}">Registrar el primer producto</a></p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

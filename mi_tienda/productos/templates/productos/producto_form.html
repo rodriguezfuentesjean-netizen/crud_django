@@ -1,0 +1,352 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% if form.instance.pk %}Editar{% else %}Crear{% endif %} producto</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    * 
+	{ 
+	margin: 0; 
+	padding: 0; 
+	box-sizing: border-box; 
+	}
+	
+    body 
+	{
+      font-family: Arial, sans-serif;
+      background: #f5f6f8;
+      color: #222;
+      padding: 24px;
+    }
+
+    .contenedor 
+	{ 
+	max-width: 800px; 
+	margin: 0 auto; 
+	}
+
+    .barra-superior 
+	{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+	
+    .barra-superior h1 
+	{ 
+	font-size: 26px; 
+	color: #333; 
+	}
+	
+    .boton-volver 
+	{
+      background: #e0e0e0;
+      color: #222;
+      padding: 8px 12px;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid #ccc;
+    }
+	
+    .boton-volver:hover 
+	{ 
+	opacity: 0.95; 
+	}
+
+    .tarjeta-formulario 
+	{
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .fila-formulario 
+	{ 
+	display: flex; 
+	gap: 16px; 
+	flex-wrap: wrap; 
+	}
+	
+    .grupo-formulario 
+	{
+      margin-bottom: 14px;
+      width: 100%;
+    }
+	
+    .grupo-formulario.mitad 
+	{ 
+	width: calc(50% - 8px); 
+	min-width: 180px; 
+	}
+
+    label 
+	{
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"], input[type="number"], input[type="file"], textarea, select 
+	{
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    textarea 
+	{ 
+	min-height: 120px; 
+	resize: vertical; 
+	}
+
+    .errores 
+	{ 
+	color: #b00020; 
+	margin-top: 6px; 
+	font-size: 0.95rem; 
+	}
+
+    .acciones-formulario 
+	{
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .boton-enviar 
+	{
+      background: #4CAF50;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+	
+    .boton-enviar:hover 
+	{ 
+	opacity: 0.95; 
+	}
+
+    .boton-cancelar 
+	{
+      background: transparent;
+      color: #4CAF50;
+      padding: 8px 12px;
+      text-decoration: none;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+	
+    .boton-cancelar:hover 
+	{ 
+	text-decoration: underline; 
+	}
+
+    @media (max-width: 600px) 
+	{
+      .grupo-formulario.mitad 
+	  { 
+	  width: 100%; 
+	  }
+      .barra-superior 
+	  { 
+	  flex-direction: column; 
+	  gap: 12px; 
+	  align-items: flex-start; 
+	  }
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <div class="barra-superior">
+      <h1>{% if form.instance.pk %}Editar{% else %}Crear{% endif %} producto</h1>
+      <a class="boton-volver" href="{% url 'productos:producto_list' %}">Volver a la lista</a>
+    </div>
+
+    <div class="tarjeta-formulario">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="errores">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="fila-formulario">
+          {% for field in form %}
+            {% if field.is_hidden %}
+              {{ field }}
+            {% else %}
+              {% with field_name=field.name %}
+                {% if field_name == "precio" or field_name == "stock" %}
+                  <div class="grupo-formulario mitad">
+                {% else %}
+                  <div class="grupo-formulario">
+                {% endif %}
+              {% endwith %}
+
+                <label for="{{ field.id_for_label }}">
+                  {{ field.label }}{% if field.field.required %} *{% endif %}
+                </label>
+
+              {{ field }}
+
+                {% if field.help_text %}
+                  <small style="display:block;margin-top:6px;color:#666;font-size:0.9rem;">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% if field.errors %}
+                  <div class="errores">
+                    {% for err in field.errors %}
+                      <div class="error-campo">{{ err }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="boton-enviar">Guardar</button>
+          <a class="boton-cancelar" href="{% url 'productos:producto_list' %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var exactMap = {
+        "this field is required.": "Este campo es obligatorio.",
+        "enter a valid number.": "Introduce un número válido.",
+        "enter a whole number.": "Introduce un número entero válido.",
+        "enter a valid email address.": "Introduce una dirección de correo electrónico válida.",
+        "enter a valid url.": "Introduce una URL válida.",
+        "enter a valid value.": "Introduce un valor válido.",
+        "select a valid choice.": "Selecciona una opción válida."
+      };
+
+      var regexMap = [
+        {
+          re: /^ensure this value has at most (\d+) characters \(it has (\d+)\)\.?$/i,
+          repl: function (m) { return "Asegúrate de que este valor tenga como máximo " + m[1] + " caracteres (tiene " + m[2] + ")."; }
+        },
+        {
+          re: /^ensure this value has at least (\d+) characters \(it has (\d+)\)\.?$/i,
+          repl: function (m) { return "Asegúrate de que este valor tenga al menos " + m[1] + " caracteres (tiene " + m[2] + ")."; }
+        },
+        {
+          re: /^ensure this value is greater than or equal to ([\d\.-]+)\.?$/i,
+          repl: function (m) { return "Asegúrate de que este valor sea mayor o igual que " + m[1] + "."; }
+        },
+        {
+          re: /^ensure this value is less than or equal to ([\d\.-]+)\.?$/i,
+          repl: function (m) { return "Asegúrate de que este valor sea menor o igual que " + m[1] + "."; }
+        },
+        {
+          re: /^file "?.+"? is larger than the maximum file size.?$/i,
+          repl: function () { return "El archivo es más grande que el tamaño máximo permitido."; }
+        },
+        {
+          re: /^upload a valid image\.?$/i,
+          repl: function () { return "Sube una imagen válida."; }
+        },
+        {
+          re: /^ensure this value contains only letters, numbers, and @/i,
+          repl: function () { return "Asegúrate de que este valor contenga solo letras y números (y caracteres permitidos)."; }
+        }
+      ];
+
+      function translateOne(msg) {
+        if (!msg || !msg.trim()) return msg;
+        var m = msg.trim();
+
+        var lower = m.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        if (exactMap[lower]) return exactMap[lower];
+
+        for (var i = 0; i < regexMap.length; i++) {
+          var rule = regexMap[i];
+          var match = m.match(rule.re);
+          if (match) {
+            return rule.repl(match);
+          }
+        }
+
+        if (/required/i.test(m) && /field/i.test(m)) return "Este campo es obligatorio.";
+        if (/valid email/i.test(m)) return "Introduce una dirección de correo electrónico válida.";
+        if (/valid url/i.test(m)) return "Introduce una URL válida.";
+        if (/valid number/i.test(m)) return "Introduce un número válido.";
+
+        return m;
+      }
+
+      function translateErrorsContainer(container) {
+        var children = Array.prototype.slice.call(container.querySelectorAll('.error-campo'));
+        if (children.length) {
+          children.forEach(function (ch) {
+            var original = ch.textContent || '';
+            var translated = translateOne(original);
+            ch.textContent = translated;
+          });
+          return;
+        }
+
+        var text = (container.textContent || '').trim();
+        if (!text) return;
+        var parts = text.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (parts.length === 0) return;
+        var translatedParts = parts.map(translateOne);
+        container.textContent = translatedParts.join('\n');
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var all = document.querySelectorAll('.errores');
+        all.forEach(function (el) {
+          translateErrorsContainer(el);
+        });
+
+        var precioInputs = Array.prototype.slice.call(
+          document.querySelectorAll('.precio-input, input[name$="precio"], input[id*="precio"]')
+        );
+        precioInputs.forEach(function (inp) {
+          if (!inp) return;
+          if (typeof inp.value === 'string' && inp.value.indexOf('$') !== -1) {
+            inp.value = inp.value.replace(/\$/g, '');
+          }
+          inp.addEventListener('input', function () {
+            if (this.value && this.value.indexOf('$') !== -1) {
+              this.value = this.value.replace(/\$/g, '');
+            }
+          });
+          inp.addEventListener('paste', function () {
+            var self = this;
+            setTimeout(function () {
+              if (self.value && self.value.indexOf('$') !== -1) {
+                self.value = self.value.replace(/\$/g, '');
+              }
+            }, 0);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

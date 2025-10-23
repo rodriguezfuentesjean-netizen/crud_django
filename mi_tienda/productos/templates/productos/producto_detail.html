@@ -1,0 +1,273 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Detalle - {{ producto.nombre }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    * 
+	{ 
+	margin: 0; 
+	padding: 0; 
+	box-sizing: border-box; 
+	}
+	
+    body 
+	{
+      font-family: Arial, sans-serif;
+      background: #f5f6f8;
+      color: #222;
+      padding: 28px 16px;
+      min-height: 100vh;
+    }
+
+    .pagina 
+	{ 
+	max-width: 920px; 
+	margin: 0 auto; 
+	}
+
+    .area-titulo 
+	{ 
+	text-align: center; 
+	margin-bottom: 18px; 
+	}
+	
+    .area-titulo h1 
+	{ 
+	font-size: 26px; 
+	color: #333; 
+	margin-bottom: 6px; 
+	}
+	
+    .meta 
+	{ 
+	color: #666; 
+	font-size: 0.95rem; 
+	}
+
+    .contenedor-detalle 
+	{ display: flex; 
+	justify-content: center; 
+	padding: 8px; 
+	}
+	
+    .tarjeta-detalle 
+	{
+      width: 100%;
+      max-width: 880px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      padding: 24px;
+      display: block;
+    }
+
+    .detalles 
+	{ 
+	min-width: 0; 
+	}
+
+    .fila-detalle 
+	{
+      margin-bottom: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .fila-detalle--enlinea 
+	{
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+	
+    .fila-detalle--enlinea .etiqueta-detalle 
+	{
+      flex: 0 0 auto;
+      min-width: auto;
+      width: auto;
+      margin-right: 8px;
+    }
+	
+    .fila-detalle--enlinea .valor-detalle 
+	{
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .etiqueta-detalle 
+	{
+      font-weight: 700;
+      color: #333;
+      min-width: 110px;
+      flex: 0 0 110px;
+    }
+	
+    .valor-detalle 
+	{ 
+	color: #222; 
+	flex: 1 1 auto; 
+	}
+
+    .descripcion 
+	{
+      margin-top: 0;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .acciones 
+	{
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+	
+    .boton 
+	{
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-block;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+	
+    .boton:focus-visible 
+	{
+      outline: 3px solid rgba(21,156,228,0.35);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .boton-editar 
+	{ background: #4CAF50; 
+	color: #fff; 
+	border: 0; 
+	}
+	
+    .boton-editar:hover 
+	{ 
+	background: #3e8e41; 
+	color: #fff; 
+	}
+
+    .boton-eliminar 
+	{ 
+	background: #fff; 
+	color: #d32f2f; 
+	border: 1px solid #f1c0c0; 
+	}
+	
+    .boton-eliminar:hover 
+	{ 
+	background: #fff0f0; 
+	color: #b71c1c; 
+	border-color: #f0a8a8; 
+	}
+
+    .boton-volver 
+	{ 
+	background: #e0e0e0; 
+	color: #222; 
+	border: 1px solid #ccc; 
+	}
+	
+    .boton-volver:hover 
+	{ 
+	background: #d3d3d3; 
+	color: #111; 
+	border-color: #bfbfbf; 
+	}
+
+    @media (max-width: 720px) 
+	{
+      .tarjeta-detalle 
+	  { 
+	  padding: 16px; 
+	  text-align: left; 
+	  }
+	  
+      .etiqueta-detalle 
+	  { 
+	  flex-basis: 100%; 
+	  min-width: auto; 
+	  margin-bottom: 6px; 
+	  }
+	  
+      .fila-detalle 
+	  { 
+	  flex-direction: column; 
+	  align-items: flex-start; 
+	  }
+	  
+      .fila-detalle--enlinea 
+	  { 
+	  flex-direction: column; 
+	  align-items: flex-start; 
+	  gap: 6px; 
+	  }
+	  
+      .acciones 
+	  { 
+	  justify-content: center; 
+	  }
+    }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <div class="area-titulo">
+      <h1 id="producto-title">{{ producto.nombre }}</h1>
+      <div class="meta">
+        Creado: {{ producto.created_at|default_if_none:"-" }} &nbsp; • &nbsp;
+        Actualizado: {{ producto.updated_at|default_if_none:"-" }}
+      </div>
+    </div>
+
+    <div class="contenedor-detalle">
+      <article class="tarjeta-detalle" role="article" aria-labelledby="producto-title">
+        <div class="detalles">
+          <div class="fila-detalle">
+            <div class="etiqueta-detalle">Precio:</div>
+            <div class="valor-detalle">{{ producto.precio }}</div>
+          </div>
+
+          <div class="fila-detalle">
+            <div class="etiqueta-detalle">Stock:</div>
+            <div class="valor-detalle">{{ producto.stock }}</div>
+          </div>
+
+          <div class="fila-detalle fila-detalle--enlinea">
+            <div class="etiqueta-detalle">Descripción:</div>
+            <div class="valor-detalle">
+              <span class="descripcion">{{ producto.descripcion|default:"(sin descripción)"|linebreaksbr }}</span>
+            </div>
+          </div>
+
+          <div class="acciones" role="group" aria-label="Acciones del producto">
+            <a class="boton boton-editar" href="{% url 'productos:producto_update' producto.pk %}">Editar</a>
+            <a class="boton boton-eliminar" href="{% url 'productos:producto_delete' producto.pk %}">Eliminar</a>
+            <a class="boton boton-volver" href="{% url 'productos:producto_list' %}">Volver a la lista</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</body>
+</html>
